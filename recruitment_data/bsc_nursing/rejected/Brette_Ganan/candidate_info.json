@@ -1,0 +1,36 @@
+{
+    "status": "REJECTED",
+    "rejection_reason": "Thank you for your interest in the BSC Nursing position. After a careful review of your application, we regret to inform you that your profile did not meet the minimum qualification criteria at this time, with a match score of 25/100 (minimum required: 70/100). The submitted resume reflects a significant gap between your current profile and the core competencies required for this role. Key competencies not clearly demonstrated: clinical, ward, gnm, anm, bsc nursing. Required skills not evidenced: Clinical Assessment, Vital Signs Monitoring, Wound Care & Dressing, IV Line Insertion / IV Therapy. We encourage you to enhance your qualifications and skill set, and to consider applying for future opportunities that may be a better match for your profile. We wish you the very best in your career journey.",
+    "full_name": "Brette Ganan",
+    "email": "brette.gana@email.com",
+    "phone": "(123) 456-7890",
+    "location": "Pittsburgh, PA",
+    "total_experience": "Registered Nurse at UPMC Presbyterian - ER care for over 25 patients per shift; led community outreach efforts reducing drug overdoses by 8%; trained new nurses in the ER on best practices. Oversaw a team of RNs and nursing aides, triaged trauma center patients, expedited end-of-life care, educated families about patient conditions; maintained empathetic approach to all aspects of patient care including IV management.",
+    "education": "Bachelor of Science in Nursing (BSN) from the University of Virginia - Specialized in providing compassionate elderly and terminal patient care with a focus on ensuring dignity during end-of-life situations; collaborated closely with doctors to communicate clearly about patient care plans.",
+    "skills": "Registered Nurse, EMR proficiency at Allegheny General Hospital - Triage skills in emergency settings; IV management and medication administration expertise including administering over 100+ medications/injections per shift; Basic Life Support (BLS) certification.",
+    "certifications": "Registered Nurse, PA license with Advanced Cardiovascular Life Support (ACLS); BLS training completed prior to employment at UPMC Presbyterian ER. No online or specialized courses mentioned in the resume that would be extracted as per instructions for this task. | overdoses by 8% by providing education, training, and | healthcare providers when interacting with new patients, | reducing legal issues by 7% | Registered Nurse (RN), PA | Administered 100+ medications and injections per shift | Basic Life Support (BLS) Barista",
+    "work_experience": "Registered Nurse at UPMC Presbyterian - ER care for over 25 patients per shift; led community outreach efforts reducing drug overdoses by 8%; trained new nurses in the ER on best practices. Oversaw a team of RNs and nursing aides, triaged trauma center patients, expedited end-of-life care, educated families about patient conditions; maintained empathetic approach to all aspects of patient care including IV management.",
+    "match_score": "25",
+    "key_strengths": "Not Mentioned",
+    "concerns": "Not Mentioned",
+    "raw_output": "STATUS: Not Mentioned\nFull Name: Brette Ganan\nEmail: brette.gana@email.com\nPhone: (123) 456-7890\nLocation: Pittsburgh, PA\nExperience: Registered Nurse at UPMC Presbyterian - ER care for over 25 patients per shift; led community outreach efforts reducing drug overdoses by 8%; trained new nurses in the ER on best practices. Oversaw a team of RNs and nursing aides, triaged trauma center patients, expedited end-of-life care, educated families about patient conditions; maintained empathetic approach to all aspects of patient care including IV management.\nEducation: Bachelor of Science in Nursing (BSN) from the University of Virginia - Specialized in providing compassionate elderly and terminal patient care with a focus on ensuring dignity during end-of-life situations; collaborated closely with doctors to communicate clearly about patient care plans.\nSkills: Registered Nurse, EMR proficiency at Allegheny General Hospital - Triage skills in emergency settings; IV management and medication administration expertise including administering over 100+ medications/injections per shift; Basic Life Support (BLS) certification.\nCertifications: Registered Nurse, PA license with Advanced Cardiovascular Life Support (ACLS); BLS training completed prior to employment at UPMC Presbyterian ER. No online or specialized courses mentioned in the resume that would be extracted as per instructions for this task. \nMatch Score: Not Mentioned",
+    "role_key": "BSC_NURSING",
+    "role_display": "BSC Nursing",
+    "selection_reason": "",
+    "matched_must_have": [
+        "nursing",
+        "patient care",
+        "medication",
+        "hospital",
+        "registered nurse"
+    ],
+    "matched_good_to_have": [
+        "bls",
+        "acls"
+    ],
+    "sender_email": "amanchamoli9761@gmail.com",
+    "email_subject": "Job",
+    "original_filename": "registered-nurse-rn-resume-example.pdf",
+    "processed_at": "2026-05-17T17:22:21.555354",
+    "saved_at": "2026-05-17T17:22:21.555657"
+}

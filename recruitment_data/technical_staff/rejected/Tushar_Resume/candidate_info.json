@@ -1,0 +1,42 @@
+{
+    "status": "REJECTED",
+    "rejection_reason": "Thank you for your interest in the Technical Staff position. After a careful review of your application, we regret to inform you that your profile did not meet the minimum qualification criteria at this time, with a match score of 0/100 (minimum required: 60/100). The submitted resume reflects a significant gap between your current profile and the core competencies required for this role. Key competencies not clearly demonstrated: software developer, software engineer, web developer, python developer, java developer, full stack developer, backend developer, frontend developer, data scientist, machine learning engineer, android developer, ios developer, devops engineer, data analyst. Required skills not evidenced: Programming (Python / Java / JavaScript / C++), Data Structures & Algorithms, Database Management (SQL / NoSQL), Software Development Life Cycle (SDLC). We encourage you to enhance your qualifications and skill set, and to consider applying for future opportunities that may be a better match for your profile. We wish you the very best in your career journey.",
+    "full_name": "Not Mentioned",
+    "email": "tusharkukwase24@gmail.com",
+    "phone": "+91-9545894534",
+    "location": "Haridwar",
+    "total_experience": "Not Mentioned",
+    "education": "Not Mentioned",
+    "skills": "Not Mentioned",
+    "certifications": "AWS CLOUD COMPUTING | Social Impact Internship | Chhattisgarh, India: Delivered structured workshops across schools, | VS CODE, GOOGLE COLAB | Certifications & Badges | AWS - Cloud Computing | AWS - Machine Learning | AWS - Data Engineering | Google Cyber Security",
+    "work_experience": "Not Mentioned",
+    "match_score": "0",
+    "key_strengths": "Not Mentioned",
+    "concerns": "Not Mentioned",
+    "raw_output": "EXTRACTED INFORMATION:\nFull Name:\nEmail:\nPhone:\nLocation:\nExpérience:\nÉducation:\nStratégies de conforts:\nConcerns:\n\nRESUMÉ:\n--- Page 1 ---\nPROFESSIONAL EXPERIENCES\nMachiné Lingueur (Remote Internship) 05/2025 - 11/2025\nEspéraTech\nBuilt and déployé un modèle de prédiction ML pour la classification et le réservation des photos à l'internet, créé une API REST pour la mise en production de modèles de prédiction ML.\nImplémenté un pipeline de préparation de données pour les modèles de prédiction ML, utilisant Python, Scikit-learn et TenSoroFlow.\nImplémenté un pipeline de préparation des données pour la mise en production de modèles de prédiction ML, utilisant Pandas et NumPy.\nImplémenté une API REST pour la mise en production de modèles de prédiction ML.\nTUSHAR KUKWASE\nMachiné Lingueur (Remote Internship) 10/2024 - 03/2025\nContact\nShottingwalá\nArchitecté et développé un pipeline de préparation des données pour la mise en production d'un modèle de prédiction ML, utilisant MEERN stack, +91-9545894534.\nImplémenté une API REST pour la mise en production de modèles de prédiction ML.\nTUSHAR KUKWASE\nWeb Penétation Testeur (Remote Internship) 01/20",
+    "role_key": "TECHNICAL_STAFF",
+    "role_display": "Technical Staff",
+    "selection_reason": "",
+    "matched_must_have": [
+        "software engineer",
+        "machine learning engineer"
+    ],
+    "matched_good_to_have": [
+        "node.js",
+        "django",
+        "flask",
+        "aws",
+        "docker",
+        "mongodb",
+        "rest api",
+        "machine learning",
+        "deep learning",
+        "nlp",
+        "data science"
+    ],
+    "sender_email": "amanchamolidehradun@gmail.com",
+    "email_subject": "Job",
+    "original_filename": "Tushar Resume.pdf",
+    "processed_at": "2026-05-17T19:20:19.249979",
+    "saved_at": "2026-05-17T19:20:19.250576"
+}

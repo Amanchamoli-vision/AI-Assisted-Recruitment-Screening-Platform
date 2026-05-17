@@ -1,0 +1,32 @@
+{
+    "status": "SELECTED",
+    "rejection_reason": "",
+    "full_name": "Vishnu Tripathi",
+    "email": "vishnu.tripathi.2004@gmail.com",
+    "phone": "+91 8529135468",
+    "location": "Haridwar, Uttarakhand",
+    "total_experience": "Research Intern December 2024 – Present at CAIR Lab, IAI, DSVV Haridwar, Uttarakhand - Developed the Mass Attendance System using computer vision and facial recognition technologies. Contributed to Judge-AI for legal document processing workflows with NLP techniques. Published research contributions on AI and information systems at ICIS 2024, COLING 2025, and SIGGreen Pre-ICIS 2024.",
+    "education": "Master of Computer Application (Data Science) July 2023 – Present from Dev Sanskriti Vishwa Vidyalaya Haridwar, Uttarakhand - Cumulative GPA not obtained yet. Bachelor Of Computer Application July 2020 – June 2023 also from the same institution with a cumulative GPA of 8.22",
+    "skills": "Programming Languages: JavaScript (ES6+), Python Web Development: HTML5, CSS3, React.js, Express.js, Node.js Frameworks and Libraries: Flask Bootstrap TailwindCSS NumPy Pandas TensorFlow OpenCV spaCy Hugging Face Transformers Tools: Git VS Code Anaconda Excalidraw NetworkX Operating Systems: Windows Linux (Ubuntu) AI and Data Science: Computer Vision, Natural Language Processing, Deep Learning Projects: Mass Attendance System using ResNet50 for face detection with integration of FaceNet512",
+    "certifications": "Not Mentioned",
+    "work_experience": "Not Mentioned",
+    "match_score": "91",
+    "key_strengths": "Not Mentioned",
+    "concerns": "Not Mentioned",
+    "raw_output": "STATUS: Selected  \nFull Name: Vishnu Tripathi  \nEmail: vishnu.tripathi.2004@gmail.com  \nPhone: +91 8529135468  \nLocation: Haridwar, Uttarakhand  \nExperience: Research Intern December 2024 – Present at CAIR Lab, IAI, DSVV Haridwar, Uttarakhand - Developed the Mass Attendance System using computer vision and facial recognition technologies. Contributed to Judge-AI for legal document processing workflows with NLP techniques. Published research contributions on AI and information systems at ICIS 2024, COLING 2025, and SIGGreen Pre-ICIS 2024.  \nEducation: Master of Computer Application (Data Science) July 2023 – Present from Dev Sanskriti Vishwa Vidyalaya Haridwar, Uttarakhand - Cumulative GPA not obtained yet. Bachelor Of Computer Application July 2020 – June 2023 also from the same institution with a cumulative GPA of 8.22  \nSkills: Programming Languages: JavaScript (ES6+), Python Web Development: HTML5, CSS3, React.js, Express.js, Node.js Frameworks and Libraries: Flask Bootstrap TailwindCSS NumPy Pandas TensorFlow OpenCV spaCy Hugging Face Transformers Tools: Git VS Code Anaconda Excalidraw NetworkX Operating Systems: Windows Linux (Ubuntu) AI and Data Science: Computer Vision, Natural Language Processing, Deep Learning Projects: Mass Attendance System using ResNet50 for face detection with integration of FaceNet512  ",
+    "role_key": "TECHNICAL_STAFF",
+    "role_display": "Technical Staff",
+    "matched_must_have": [
+        "programming",
+        "technical"
+    ],
+    "matched_good_to_have": [
+        "ai",
+        "database"
+    ],
+    "sender_email": "amanchamolidehradun@gmail.com",
+    "email_subject": "Job",
+    "original_filename": "Resume__Vishnu_Tripathi-1.pdf",
+    "processed_at": "2026-05-17T15:39:58.516474",
+    "saved_at": "2026-05-17T15:39:58.520144"
+}
