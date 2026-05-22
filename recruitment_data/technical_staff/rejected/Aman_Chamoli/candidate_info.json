@@ -1,0 +1,38 @@
+{
+    "status": "REJECTED",
+    "rejection_reason": "Thank you for your interest in the Technical Staff position. After a careful review of your application, we regret to inform you that your profile did not meet the minimum qualification criteria at this time, with a match score of 0/100 (minimum required: 60/100). The submitted resume reflects a significant gap between your current profile and the core competencies required for this role. Key competencies not clearly demonstrated: software developer, software engineer, web developer, python developer, java developer, full stack developer, backend developer, frontend developer, data scientist, machine learning engineer, android developer, ios developer, devops engineer. Required skills not evidenced: Programming (Python / Java / JavaScript / C++), Data Structures & Algorithms, Database Management (SQL / NoSQL), Software Development Life Cycle (SDLC). We encourage you to enhance your qualifications and skill set, and to consider applying for future opportunities that may be a better match for your profile. We wish you the very best in your career journey.",
+    "full_name": "Aman Chamoli",
+    "email": "amanchamoli28@gmail.com",
+    "phone": "+91 7060813444",
+    "location": "Dehradun",
+    "total_experience": "Data Analyst at Genesis Surgical Solutions (Oct 2025 – Mar 2026) | AI Intern - Research & Development at UCOST, Dehradun (Jan 2025 – Jun 2025)",
+    "education": "MCA in Data Science with a focus on Machine Learning and Computer Vision. Not specified if this is the only degree or includes other qualifications like BSc etc., but no further education details are provided, so we assume it's his highest level of formal education relevant to AI/ML mentioned here.",
+    "skills": "Flutter Developer | End-to-end data analysis workflow support | Statistical analysis and EDA (Exploratory Data Analysis) | Predictive modeling | Cross-functional collaboration for optimizing data pipelines | Real-time inference systems development | Mobile application development with a focus on AI integration",
+    "certifications": "Not Mentioned explicitly, but the resume implies hands-on experience in Machine Learning and Computer Vision which could be considered as informal certification. No specific courses or certificates from NPTEL, Coursera, Udemy, Google, Microsoft, AWS etc., are mentioned directly on this page of his resume. | and Google Sign-In. | • Collected and preprocessed 4,000+ audio samples for voice recognition model training and evaluation. | Machine Learning Supervised & Unsupervised Learning, Feature Engineering, Model Training & | • Coordinated sessions and workshops; assisted speakers and attendees for a seamless conference experience. | • Complete Data Science, Machine Learning, Deep Learning & NLP Bootcamp – Udemy | Languages & Interests | Languages Hindi (Fluent) | English (Professional Working Proficiency) | Interests Machine Learning · Computer Vision · NLP · Flutter App Development · AI-",
+    "work_experience": "Data Analyst at Genesis Surgical Solutions (Oct 2025 – Mar 2026) | AI Intern - Research & Development at UCOST, Dehradun (Jan 2025 – Jun 2025)",
+    "match_score": "0",
+    "key_strengths": "Skilled at building end-to-end AI pipelines | Experienced in working with diverse datasets and applying algorithms to derive actionable insights through predictive modeling | Passionate about solving real-world problems using data-driven solutions | Proficient in Flutter development for mobile applications",
+    "concerns": "Not Mentioned",
+    "raw_output": "Full Name: Aman Chamoli\nEmail: amanchamoli28@gmail.com\nPhone: Not Mentioned\nLocation: Not Mentioned\nExperience: Data Analyst at Genesis Surgical Solutions (Oct 2025 – Mar 2026) | AI Intern - Research & Development at UCOST, Dehradun (Jan 2025 – Jun 2025)\nEducation: MCA in Data Science with a focus on Machine Learning and Computer Vision. Not specified if this is the only degree or includes other qualifications like BSc etc., but no further education details are provided, so we assume it's his highest level of formal education relevant to AI/ML mentioned here.\nSkills: Flutter Developer | End-to-end data analysis workflow support | Statistical analysis and EDA (Exploratory Data Analysis) | Predictive modeling | Cross-functional collaboration for optimizing data pipelines | Real-time inference systems development | Mobile application development with a focus on AI integration\nCertifications: Not Mentioned explicitly, but the resume implies hands-on experience in Machine Learning and Computer Vision which could be considered as informal certification. No specific courses or certificates from NPTEL, Coursera, Udemy, Google, Microsoft, AWS etc., are mentioned directly on this page of his resume.\nKey Strengths: Skilled at building end-to-end AI pipelines | Experienced in working with diverse datasets and applying algorithms to derive actionable insights through predictive modeling | Passionate about solving real-world problems using data-driven solutions | Proficient in Flutter development for mobile applications\nConcerns: Not Mentioned",
+    "role_key": "TECHNICAL_STAFF",
+    "role_display": "Technical Staff",
+    "selection_reason": "",
+    "matched_must_have": [
+        "data analyst"
+    ],
+    "matched_good_to_have": [
+        "flask",
+        "mongodb",
+        "machine learning",
+        "deep learning",
+        "nlp",
+        "flutter",
+        "android",
+        "data science"
+    ],
+    "sender_email": "amanchamoli9761@gmail.com",
+    "email_subject": "Job",
+    "original_filename": "Resume_Aman_Chamoli.pdf",
+    "processed_at": "2026-05-18T09:26:57.348944",
+    "saved_at": "2026-05-18T09:26:57.349825"
+}

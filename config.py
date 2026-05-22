@@ -18,19 +18,18 @@ ROLES = {
 
         "required_skills": [
             "Patient Care", "Clinical Assessment", "Medication Administration",
-            "Vital Signs Monitoring", "Wound Care & Dressing",
-            "IV Line Insertion / IV Therapy", "Catheterization",
-            "Infection Control & Sterilization", "Emergency Response / First Aid",
-            "CPR / BLS", "Medical Terminology",
-            "Patient Documentation & Nursing Notes", "Doctor Coordination",
+            "Vital Signs", "Wound Care", "Dressing", "IV Line", "IV Therapy", 
+            "Catheterization", "Infection Control", "Sterilization", 
+            "Emergency Response", "First Aid", "CPR", "BLS", "Medical Terminology",
+            "Patient Documentation", "Nursing Notes", "Doctor Coordination",
         ],
 
         "preferred_skills": [
-            "ICU / CCU Experience", "NICU / PICU Experience",
-            "Operation Theatre (OT) Assistance", "Labour Room / Maternity Care",
-            "Dialysis Nursing", "Oncology Nursing", "ACLS Certification",
-            "EMR / Hospital Software", "Triage Assessment", "Ventilator Care",
-            "Nasogastric Tube (NGT) Feeding", "Central Line Care",
+            "ICU", "CCU", "NICU", "PICU", "Operation Theatre", "OT", 
+            "Labour Room", "Maternity Care", "Dialysis", "Oncology", 
+            "ACLS Certification", "ACLS", "EMR", "Hospital Software", 
+            "Triage Assessment", "Ventilator Care", "Ventilator",
+            "Nasogastric Tube", "NGT", "Central Line Care",
         ],
 
         "required_education": [
@@ -46,6 +45,7 @@ ROLES = {
         "selection_criteria": {
             "must_have": [
                 "nursing",
+                "nurse",
                 "registered nurse",
                 "bsc nursing",
                 "gnm",
@@ -54,11 +54,13 @@ ROLES = {
                 "medication administration",
                 "ward nurse",
                 "clinical nurse",
+                "hospital",
+                "clinical"
             ],
             "good_to_have": [
                 "icu", "operation theatre", "ot", "nicu", "bls", "acls",
                 "cpr", "ventilator", "dialysis", "labour room", "maternity",
-                "catheter", "wound care", "infection control",
+                "catheter", "wound care", "infection control", "vitals", "bedside"
             ],
         },
 
@@ -86,21 +88,17 @@ ROLES = {
         ],
 
         "required_skills": [
-            "Programming (Python / Java / JavaScript / C++)",
-            "Data Structures & Algorithms",
-            "Database Management (SQL / NoSQL)",
-            "Software Development Life Cycle (SDLC)",
-            "Git / Version Control", "REST API Development / Consumption",
-            "Debugging & Testing", "Linux / Command Line Basics",
-            "Object Oriented Programming (OOP)",
+            "Python", "Java", "JavaScript", "C++", "HTML", "CSS",
+            "Data Structures", "Algorithms", "SQL", "NoSQL", "MySQL", "PostgreSQL",
+            "MongoDB", "SDLC", "Git", "GitHub", "Version Control", "REST API",
+            "Debugging", "Testing", "Linux", "Command Line", "OOP", "Object Oriented"
         ],
 
         "preferred_skills": [
-            "Cloud Platforms (AWS / Azure / GCP)",
-            "Docker / Kubernetes / CI-CD", "AI / ML / Data Science",
-            "System Design & Architecture", "Agile / Scrum Methodology",
-            "Mobile Development (Android / iOS / Flutter)",
-            "Framework Expertise (Django / React / Spring Boot)",
+            "Cloud", "AWS", "Azure", "GCP", "Docker", "Kubernetes", "CI-CD", "CI/CD",
+            "Machine Learning", "Deep Learning", "AI", "Data Science", "System Design", 
+            "Architecture", "Agile", "Scrum", "Android", "iOS", "Flutter",
+            "Django", "React", "Spring Boot", "Node.js", "Microservices"
         ],
 
         "required_education": [
@@ -117,9 +115,6 @@ ROLES = {
         "experience_min_years": 0,
 
         "selection_criteria": {
-            # STRICT: sirf actual kaam ke keywords
-            # "software", "engineer", "technical", "git", "sql" hataye —
-            # yeh words almost kisi bhi resume mein hote hain
             "must_have": [
                 "software developer",
                 "software engineer",
@@ -135,13 +130,17 @@ ROLES = {
                 "ios developer",
                 "devops engineer",
                 "data analyst",
+                "developer",
+                "programmer",
+                "engineer",
+                "coding"
             ],
             "good_to_have": [
                 "react", "node.js", "django", "flask", "spring boot",
                 "aws", "azure", "docker", "kubernetes", "mongodb",
                 "postgresql", "rest api", "machine learning",
                 "deep learning", "nlp", "flutter", "android",
-                "data science", "devops", "microservices",
+                "data science", "devops", "microservices", "git", "sql", "linux"
             ],
         },
 
@@ -166,18 +165,17 @@ ROLES = {
         ],
 
         "required_skills": [
-            "MS Office (Word / Excel / PowerPoint)", "Data Entry (Accurate & Fast)",
-            "Typing Speed Minimum 30 WPM", "Email Drafting & Handling",
-            "File & Record Management", "Basic Computer Operation",
-            "Communication Skills (Hindi + English)", "Office Correspondence",
+            "MS Office", "Word", "Excel", "PowerPoint", "Data Entry", "Typing", 
+            "Email Drafting", "Email Handling", "File Management", "Record Management", 
+            "Computer Operation", "Communication", "Office Correspondence"
         ],
 
         "preferred_skills": [
-            "Tally ERP / Tally Prime", "MIS Report Preparation",
-            "Pivot Table & VLOOKUP in Excel", "Scheduling & Calendar Management",
-            "Shorthand / Stenography", "Customer Handling & Front Desk",
-            "Billing & Invoicing", "Payroll & Attendance Management",
-            "Google Workspace (Sheets / Docs / Drive)",
+            "Tally", "Tally ERP", "Tally Prime", "MIS", "MIS Report",
+            "Pivot Table", "VLOOKUP", "Scheduling", "Calendar Management",
+            "Shorthand", "Stenography", "Customer Handling", "Front Desk",
+            "Billing", "Invoicing", "Payroll", "Attendance Management",
+            "Google Workspace", "Google Sheets", "Google Docs"
         ],
 
         "required_education": [
@@ -191,8 +189,6 @@ ROLES = {
         "experience_min_years": 0,
 
         "selection_criteria": {
-            # STRICT: sirf clerical-specific phrases
-            # "office", "computer", "admin", "word", "record" hataye
             "must_have": [
                 "data entry operator",
                 "office assistant",
@@ -206,12 +202,15 @@ ROLES = {
                 "receptionist",
                 "back office",
                 "front desk",
+                "clerk",
+                "typing",
+                "documentation"
             ],
             "good_to_have": [
                 "pivot table", "vlookup", "shorthand", "stenography",
                 "scheduling", "invoicing", "google sheets",
                 "email handling", "petty cash", "purchase order",
-                "attendance management", "billing", "payroll",
+                "attendance management", "billing", "payroll", "excel", "word"
             ],
         },
 
