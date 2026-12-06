@@ -1,503 +1,696 @@
-# dashboard.py — AI HR Recruitment Dashboard (Streamlit)
-# Run: streamlit run dashboard.py
+# dashboard.py — Enterprise AI HR Recruitment & Screening Intelligence Portal
+# Modern SaaS Design System inspired by Linear, Stripe, and Vercel
 
-import streamlit as st
-import json
 import os
-import pandas as pd
-from datetime import datetime
+import json
+import base64
 from pathlib import Path
+from datetime import datetime
+import pandas as pd
+import streamlit as st
 
-# ─── Page Config ───────────────────────────────────────────────
+# Enterprise Backend Imports with graceful fallbacks
+from app.config import settings
+from app.core.database import SessionLocal, init_db
+from app.models.candidate import Candidate
+from app.repositories.candidate_repo import CandidateRepository
+from app.services.analytics_service import AnalyticsService
+from app.services.candidate_service import CandidateService
+from app.services.migration_service import MigrationService
+from app.services.role_service import ROLES
+from app.services.email_service import EmailService
+
+# ─── Page Configuration ─────────────────────────────────────────
 st.set_page_config(
-    page_title="AI HR Recruitment Platform",
-    page_icon="🏥",
+    page_title="SRHU Intelligence • AI Talent Screening Platform",
+    page_icon="🏢",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# ─── Custom CSS ────────────────────────────────────────────────
+# Initialize Database & Synchronize Legacy Records on Load
+try:
+    init_db()
+    MigrationService.sync_legacy_records()
+except Exception:
+    pass
+
+# ─── Enterprise Design Tokens & Theme CSS ───────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-html, body, [class*="css"] {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+:root {
+    --primary: #0F172A;
+    --primary-light: #1E293B;
+    --accent: #6366F1;
+    --accent-hover: #4F46E5;
+    --accent-subtle: #EEF2FF;
+    --bg-page: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-hover: #F1F5F9;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+    --border-color: #E2E8F0;
+    --success: #16A34A;
+    --success-bg: #F0FDF4;
+    --success-border: #BBF7D0;
+    --warning: #D97706;
+    --warning-bg: #FFFBEB;
+    --error: #DC2626;
+    --error-bg: #FEF2F2;
+    --shadow-subtle: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+    --shadow-card: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
+    --radius-md: 12px;
 }
 
-.main { background: #f0f2f6; }
-.block-container { padding: 1.5rem 2rem; }
+html, body, [class*="css"], .stApp {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    background-color: var(--bg-page) !important;
+    color: var(--text-primary) !important;
+}
 
-.metric-card {
-    background: white;
+/* Sidebar styling */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #0B1120 0%, #0F172A 100%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+section[data-testid="stSidebar"] * {
+    color: #F8FAFC !important;
+}
+
+/* Modern Header Card */
+.enterprise-header {
+    background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 16px;
-    padding: 20px 24px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-    border: 1px solid #e8edf2;
-    position: relative;
-    overflow: hidden;
-}
-.metric-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 4px;
-}
-.metric-card.total::before    { background: linear-gradient(90deg, #6366f1, #8b5cf6); }
-.metric-card.selected::before { background: linear-gradient(90deg, #10b981, #059669); }
-.metric-card.rejected::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
-.metric-card.nursing::before  { background: linear-gradient(90deg, #ec4899, #be185d); }
-.metric-card.technical::before{ background: linear-gradient(90deg, #3b82f6, #1d4ed8); }
-.metric-card.clerical::before { background: linear-gradient(90deg, #8b5cf6, #6d28d9); }
-.metric-card.unknown::before  { background: linear-gradient(90deg, #9ca3af, #6b7280); }
-
-.metric-value { font-size: 36px; font-weight: 800; color: #1a1a2e; line-height: 1; margin: 8px 0 4px; }
-.metric-label { font-size: 12px; font-weight: 600; color: #8892a4; text-transform: uppercase; letter-spacing: 0.8px; }
-.metric-icon  { font-size: 28px; margin-bottom: 4px; }
-
-.badge-selected { background: #d1fae5; color: #065f46; padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
-.badge-rejected { background: #fee2e2; color: #991b1b; padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
-.badge-unknown  { background: #f3f4f6; color: #374151; padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
-
-.badge-nursing   { background: #fce7f3; color: #9d174d; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-.badge-technical { background: #dbeafe; color: #1e40af; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-.badge-clerical  { background: #ede9fe; color: #5b21b6; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-.badge-other     { background: #f3f4f6; color: #374151; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-
-.skill-chip {
-    display: inline-block;
-    background: #f3f4f6;
-    color: #374151;
-    padding: 2px 10px;
-    border-radius: 12px;
-    font-size: 11px;
-    font-weight: 500;
-    margin: 2px 3px 2px 0;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
 }
 
-.detail-label {
+.enterprise-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #FFFFFF !important;
+    letter-spacing: -0.03em;
+    margin: 0 0 6px 0;
+}
+
+.enterprise-subtitle {
+    font-size: 13px;
+    color: #94A3B8 !important;
+    font-weight: 400;
+}
+
+/* Status Pill */
+.live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 20px;
+    padding: 6px 14px;
+    color: #4ADE80 !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #22C55E;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #22C55E;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.95); opacity: 0.8; }
+    50% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+/* KPI Cards */
+.kpi-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow-subtle);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card);
+}
+
+.kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748B;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.kpi-number {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 6px;
+}
+
+.kpi-subtext {
+    font-size: 12px;
+    color: #94A3B8;
+}
+
+/* Badges */
+.badge-selected {
+    background: #DCFCE7;
+    color: #15803D !important;
+    border: 1px solid #BBF7D0;
+    padding: 4px 12px;
+    border-radius: 20px;
     font-size: 11px;
     font-weight: 700;
-    color: #9ca3af;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    margin-bottom: 2px;
-}
-.detail-value {
-    font-size: 14px;
-    color: #1f2937;
-    font-weight: 500;
-    margin-bottom: 12px;
+    letter-spacing: 0.03em;
 }
 
-section[data-testid="stSidebar"] { background: #1a1a2e; }
+.badge-rejected {
+    background: #FEE2E2;
+    color: #B91C1C !important;
+    border: 1px solid #FECACA;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.badge-unknown {
+    background: #F1F5F9;
+    color: #475569 !important;
+    border: 1px solid #CBD5E1;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.skill-tag {
+    display: inline-block;
+    background: #EEF2FF;
+    color: #4338CA !important;
+    border: 1px solid #C7D2FE;
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 3px 4px 3px 0;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: #FFFFFF;
+    border: 1px dashed #CBD5E1;
+    border-radius: 16px;
+    margin: 20px 0;
+}
 </style>
 """, unsafe_allow_html=True)
 
-
-# ─── Data Loading ──────────────────────────────────────────────
-BASE_DIR = "recruitment_data"
-
-def load_all_candidates():
-    candidates = []
-    if not os.path.exists(BASE_DIR):
-        return candidates
-
-    role_folders = {
-        "bsc_nursing":    "BSC Nursing",
-        "technical_staff":"Technical Staff",
-        "clerical_role":  "Clerical Role",
-        "unknown_role":   "Unknown / Other",
-    }
-
-    for folder_name, role_display in role_folders.items():
-        role_dir = os.path.join(BASE_DIR, folder_name)
-        for status in ["selected", "rejected"]:
-            status_dir = os.path.join(role_dir, status)
-            if not os.path.exists(status_dir):
-                continue
-            for candidate_folder in os.listdir(status_dir):
-                candidate_dir = os.path.join(status_dir, candidate_folder)
-                info_file = os.path.join(candidate_dir, "candidate_info.json")
-                if os.path.isfile(info_file):
-                    try:
-                        with open(info_file, "r", encoding="utf-8") as f:
-                            data = json.load(f)
-                        data["_folder"]       = candidate_dir
-                        data["_role_display"] = role_display
-                        data["_status"]       = data.get("status", status.upper())
-                        data["_folder_name"]  = candidate_folder
-                        candidates.append(data)
-                    except Exception:
-                        pass
-
-    candidates.sort(key=lambda x: x.get("processed_at", ""), reverse=True)
-    return candidates
-
-
-def get_score_color(score):
-    score = int(score or 0)
-    if score >= 80:   return "#10b981"
-    elif score >= 60: return "#f59e0b"
-    elif score >= 40: return "#6366f1"
-    else:             return "#ef4444"
-
-
-# ─── Sidebar ───────────────────────────────────────────────────
+# ─── Sidebar Navigation & Filters ──────────────────────────────
 with st.sidebar:
     st.markdown("""
-    <div style='padding: 20px 0 10px;'>
-      <div style='font-size:28px; margin-bottom:4px;'>🏥</div>
-      <div style='color:white; font-size:18px; font-weight:800; line-height:1.2;'>AI HR Recruitment</div>
-      <div style='color:#8892a4; font-size:12px; margin-top:4px;'>Intelligent Screening Platform</div>
+    <div style='padding: 12px 0 16px;'>
+      <div style='display: flex; align-items: center; gap: 12px;'>
+        <div style='width: 42px; height: 42px; background: rgba(99, 102, 241, 0.25); border: 1px solid rgba(99, 102, 241, 0.5); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px;'>
+          🏢
+        </div>
+        <div>
+          <div style='font-size: 16px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em;'>SRHU Portal</div>
+          <div style='font-size: 11px; color: #94A3B8;'>AI Screening Engine v2.0</div>
+        </div>
+      </div>
+      <div style='margin-top: 14px;'>
+        <div class="live-pill">
+          <div class="pulse-dot"></div>
+          <span>FastAPI + SQLite WAL Active</span>
+        </div>
+      </div>
     </div>
-    <hr style='border-color:#2d3748; margin: 16px 0;'>
+    <div style='height: 1px; background: rgba(255, 255, 255, 0.1); margin: 8px 0 20px;'></div>
     """, unsafe_allow_html=True)
 
-    st.markdown("<div style='color:#8892a4; font-size:11px; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;'>FILTERS</div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-size: 11px; font-weight: 700; color: #94A3B8; letter-spacing: 0.08em; margin-bottom: 8px;'>FILTER PIPELINE</div>", unsafe_allow_html=True)
 
-    filter_role = st.selectbox(
-        "Role",
-        ["All Roles", "BSC Nursing", "Technical Staff", "Clerical Role", "Unknown / Other"],
-        label_visibility="collapsed"
-    )
+    role_options = ["All Roles", "BSC Nursing", "Technical Staff", "Clerical Role", "Unknown / Other"]
+    selected_role = st.selectbox("Role Category", role_options, index=0)
 
-    filter_status = st.selectbox(
-        "Status",
-        ["All Status", "SELECTED", "REJECTED", "UNKNOWN"],
-        label_visibility="collapsed"
-    )
+    status_options = ["All Status", "SELECTED", "REJECTED", "UNKNOWN"]
+    selected_status = st.selectbox("Application Verdict", status_options, index=0)
 
-    search_query = st.text_input("🔍 Search candidate...", placeholder="Name, email, skills...")
+    score_range = st.slider("Match Score Range", 0, 100, (0, 100))
 
-    st.markdown("<hr style='border-color:#2d3748; margin: 20px 0;'>", unsafe_allow_html=True)
-    st.markdown("""
-    <div style='color:#8892a4; font-size:11px; line-height:1.6;'>
-    <div style='color:white; font-weight:600; font-size:12px; margin-bottom:6px;'>HOW IT WORKS</div>
-    📧 Resume received via email<br>
-    🤖 AI detects role & analyzes<br>
-    📂 Auto-organized in folders<br>
-    ✉️ Candidate notified instantly<br>
-    ❓ Unknown roles → redirect email
-    </div>
-    """, unsafe_allow_html=True)
+    search_query = st.text_input("Search Applicants", placeholder="Name, skills, email, location...")
 
-    if st.button("🔄 Refresh Data", use_container_width=True):
+    st.markdown("<div style='margin-top: 24px;'></div>", unsafe_allow_html=True)
+    if st.button("🔄 Sync Database & Ingestion", use_container_width=True):
+        MigrationService.sync_legacy_records()
+        st.toast("Database records synchronized from storage!")
         st.rerun()
 
+# ─── Load Candidate Data ───────────────────────────────────────
+db = SessionLocal()
+try:
+    repo = CandidateRepository(db)
+    all_candidates = repo.get_all()
+    kpis = AnalyticsService.get_dashboard_kpis(db)
+finally:
+    db.close()
 
-# ─── Load & Filter Data ────────────────────────────────────────
-all_candidates = load_all_candidates()
+# Apply Filters
 filtered = all_candidates
 
-if filter_role != "All Roles":
-    filtered = [c for c in filtered if c.get("_role_display") == filter_role]
+if selected_role != "All Roles":
+    filtered = [c for c in filtered if c.role_display == selected_role]
 
-if filter_status != "All Status":
-    filtered = [c for c in filtered if c.get("_status") == filter_status]
+if selected_status != "All Status":
+    filtered = [c for c in filtered if c.status == selected_status]
+
+filtered = [c for c in filtered if score_range[0] <= (c.match_score or 0) <= score_range[1]]
 
 if search_query:
-    q = search_query.lower()
-    filtered = [c for c in filtered if (
-        q in c.get("full_name", "").lower() or
-        q in c.get("email", "").lower() or
-        q in c.get("skills", "").lower() or
-        q in c.get("location", "").lower()
-    )]
+    q = search_query.strip().lower()
+    filtered = [
+        c for c in filtered if (
+            q in (c.full_name or "").lower() or
+            q in (c.email or "").lower() or
+            q in (c.skills or "").lower() or
+            q in (c.location or "").lower() or
+            q in (c.education or "").lower()
+        )
+    ]
 
-
-# ─── Header ────────────────────────────────────────────────────
-st.markdown("""
-<div style='margin-bottom: 28px;'>
-  <div style='font-size:28px; font-weight:800; color:#1a1a2e;'>Recruitment Dashboard</div>
-  <div style='font-size:14px; color:#6b7280; margin-top:4px;'>
-    AI-powered screening • BSC Nursing • Technical Staff • Clerical Role
+# ─── Top Header Card ───────────────────────────────────────────
+st.markdown(f"""
+<div class="enterprise-header">
+  <div>
+    <div style='font-size: 12px; color: #818CF8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;'>
+      SWAMI RAMA HIMALAYAN UNIVERSITY
+    </div>
+    <h1 class="enterprise-title">Recruitment Screening & Intelligence Platform</h1>
+    <div class="enterprise-subtitle">
+      Automated multi-role candidate evaluation, Ollama neural parsing, and recruitment decision management.
+    </div>
+  </div>
+  <div>
+    <div class="live-pill">
+      <div class="pulse-dot"></div>
+      <span>Enterprise Core Active</span>
+    </div>
   </div>
 </div>
 """, unsafe_allow_html=True)
 
+# ─── Executive KPI Cards ───────────────────────────────────────
+c1, c2, c3, c4 = st.columns(4)
 
-# ─── Metrics ───────────────────────────────────────────────────
-total          = len(all_candidates)
-selected_count = sum(1 for c in all_candidates if c.get("_status") == "SELECTED")
-rejected_count = sum(1 for c in all_candidates if c.get("_status") == "REJECTED")
-unknown_count  = sum(1 for c in all_candidates if c.get("_status") == "UNKNOWN")
-nursing_count  = sum(1 for c in all_candidates if c.get("_role_display") == "BSC Nursing")
-tech_count     = sum(1 for c in all_candidates if c.get("_role_display") == "Technical Staff")
-clerical_count = sum(1 for c in all_candidates if c.get("_role_display") == "Clerical Role")
-selection_rate = round((selected_count / total * 100) if total > 0 else 0, 1)
+total_count = kpis["total_applications"]
+sel_count = kpis["shortlisted_candidates"]
+rej_count = kpis["rejected_candidates"]
+unmatched_count = kpis["unmatched_roles"]
+sel_rate = kpis["overall_selection_rate"]
 
-col1, col2, col3, col4, col5, col6, col7 = st.columns(7)
+with c1:
+    st.markdown(f"""
+    <div class="kpi-card">
+      <div class="kpi-label"><span>Total Applications</span><span>📊</span></div>
+      <div class="kpi-number" style='color: #0F172A;'>{total_count}</div>
+      <div class="kpi-subtext">Processed & Indexed</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-metrics = [
-    (col1, "total",    "📊", total,          "Total Applications"),
-    (col2, "selected", "✅", selected_count, f"Selected ({selection_rate}%)"),
-    (col3, "rejected", "❌", rejected_count, "Rejected"),
-    (col4, "unknown",  "❓", unknown_count,  "Unknown Role"),
-    (col5, "nursing",  "🏥", nursing_count,  "BSC Nursing"),
-    (col6, "technical","💻", tech_count,     "Technical Staff"),
-    (col7, "clerical", "📋", clerical_count, "Clerical Role"),
-]
+with c2:
+    st.markdown(f"""
+    <div class="kpi-card">
+      <div class="kpi-label"><span>Shortlisted</span><span style='color:#16A34A;'>✓</span></div>
+      <div class="kpi-number" style='color: #16A34A;'>{sel_count}</div>
+      <div class="kpi-subtext"><strong style='color:#16A34A;'>{sel_rate}%</strong> qualification rate</div>
+    </div>
+    """, unsafe_allow_html=True)
 
-for col, card_class, icon, value, label in metrics:
-    with col:
+with c3:
+    st.markdown(f"""
+    <div class="kpi-card">
+      <div class="kpi-label"><span>Not Shortlisted</span><span style='color:#DC2626;'>✕</span></div>
+      <div class="kpi-number" style='color: #DC2626;'>{rej_count}</div>
+      <div class="kpi-subtext">Below threshold</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+with c4:
+    st.markdown(f"""
+    <div class="kpi-card">
+      <div class="kpi-label"><span>Unmatched Roles</span><span>❓</span></div>
+      <div class="kpi-number" style='color: #475569;'>{unmatched_count}</div>
+      <div class="kpi-subtext">Auto-redirected notices</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+st.markdown("<div style='margin-bottom: 24px;'></div>", unsafe_allow_html=True)
+
+# ─── Navigation Tabs ───────────────────────────────────────────
+tab1, tab2, tab3, tab4 = st.tabs([
+    f"📋 Candidate Pipeline ({len(filtered)})",
+    "🚀 Instant Resume Screening",
+    "📊 Recruitment Analytics",
+    "⚙️ System Health & API Config"
+])
+
+# ══════════════════════════════════════════════════════════════
+# TAB 1: CANDIDATE PIPELINE
+# ══════════════════════════════════════════════════════════════
+with tab1:
+    tool_col1, tool_col2, tool_col3 = st.columns([3, 1, 1])
+
+    with tool_col1:
         st.markdown(f"""
-        <div class="metric-card {card_class}">
-          <div class="metric-icon">{icon}</div>
-          <div class="metric-value">{value}</div>
-          <div class="metric-label">{label}</div>
+        <div style='padding-top: 8px;'>
+          <span style='font-size: 14px; font-weight: 700; color: #0F172A;'>Showing {len(filtered)} of {total_count} Candidate Records</span>
+          <span style='font-size: 12px; color: #94A3B8; margin-left: 8px;'>• Click to inspect or override verdict</span>
         </div>
         """, unsafe_allow_html=True)
 
-st.markdown("<div style='margin: 24px 0;'></div>", unsafe_allow_html=True)
+    with tool_col2:
+        sort_choice = st.selectbox(
+            "Sort By",
+            ["Newest First", "Score (High → Low)", "Candidate Name (A → Z)"],
+            label_visibility="collapsed"
+        )
 
-
-# ─── Tabs ──────────────────────────────────────────────────────
-tab1, tab2 = st.tabs([f"📋 Candidates ({len(filtered)})", "📊 Analytics"])
-
-with tab1:
-    if not filtered:
-        if total == 0:
-            st.info("📭 No candidates yet. The system is monitoring your inbox for resumes.")
-        else:
-            st.warning("No candidates match your current filters.")
-    else:
-        sort_col, _ = st.columns([2, 4])
-        with sort_col:
-            sort_by = st.selectbox(
-                "Sort by",
-                ["Newest First", "Match Score (High→Low)", "Name A→Z", "Role"],
-                label_visibility="collapsed"
-            )
-
-        if sort_by == "Match Score (High→Low)":
-            filtered = sorted(filtered, key=lambda x: int(x.get("match_score", 0) or 0), reverse=True)
-        elif sort_by == "Name A→Z":
-            filtered = sorted(filtered, key=lambda x: x.get("full_name", "").lower())
-        elif sort_by == "Role":
-            filtered = sorted(filtered, key=lambda x: x.get("_role_display", ""))
-
-        for candidate in filtered:
-            name          = candidate.get("full_name", "Unknown")
-            email_addr    = candidate.get("email", "Not Mentioned")
-            phone         = candidate.get("phone", "Not Mentioned")
-            location      = candidate.get("location", "Not Mentioned")
-            experience    = candidate.get("total_experience", "Not Mentioned")
-            skills_raw    = candidate.get("skills", "")
-            education     = candidate.get("education", "Not Mentioned")
-            status        = candidate.get("_status", "REJECTED")
-            role_display  = candidate.get("_role_display", "Unknown")
-            match_score   = int(candidate.get("match_score", 0) or 0)
-            key_strengths = candidate.get("key_strengths", "")
-            concerns      = candidate.get("concerns", "")
-            processed_at  = candidate.get("processed_at", "")
-            sel_reason    = candidate.get("selection_reason", "")
-            rej_reason    = candidate.get("rejection_reason", "")
-
+    with tool_col3:
+        # CSV Export
+        if filtered:
+            export_db = SessionLocal()
             try:
-                dt = datetime.fromisoformat(processed_at)
-                time_str = dt.strftime("%d %b %Y, %I:%M %p")
-            except Exception:
-                time_str = "—"
+                c_service = CandidateService(export_db)
+                csv_content = c_service.export_candidates_csv(filtered)
+                st.download_button(
+                    label="📥 Export CSV",
+                    data=csv_content,
+                    file_name="srhu_candidates_export.csv",
+                    mime="text/csv",
+                    use_container_width=True
+                )
+            finally:
+                export_db.close()
 
-            # Role badge
-            role_badge = {
-                "BSC Nursing":    "badge-nursing",
-                "Technical Staff":"badge-technical",
-                "Clerical Role":  "badge-clerical",
-                "Unknown / Other":"badge-other",
-            }.get(role_display, "badge-other")
-
-            # Status badge & icon
-            if status == "SELECTED":
-                status_badge = "badge-selected"
-                status_icon  = "✅"
-            elif status == "UNKNOWN":
-                status_badge = "badge-unknown"
-                status_icon  = "❓"
-            else:
-                status_badge = "badge-rejected"
-                status_icon  = "❌"
-
-            score_color = get_score_color(match_score)
-
-            skills_list = [s.strip() for s in skills_raw.split(",") if s.strip()][:8]
-            skills_html = "".join(f'<span class="skill-chip">{s}</span>' for s in skills_list)
-            if not skills_html:
-                skills_html = '<span style="color:#9ca3af; font-size:12px;">Not mentioned</span>'
-
-            expander_label = f"{status_icon}  {name}  •  {role_display}"
-            if status != "UNKNOWN":
-                expander_label += f"  •  Score: {match_score}/100"
-
-            with st.expander(expander_label, expanded=False):
-                c1, c2, c3 = st.columns([2, 2, 1])
-
-                with c1:
-                    st.markdown(f"""
-                    <div class="detail-label">Full Name</div>
-                    <div class="detail-value">{name}</div>
-                    <div class="detail-label">Email</div>
-                    <div class="detail-value">{email_addr}</div>
-                    <div class="detail-label">Phone</div>
-                    <div class="detail-value">{phone}</div>
-                    <div class="detail-label">Location</div>
-                    <div class="detail-value">{location}</div>
-                    """, unsafe_allow_html=True)
-
-                with c2:
-                    st.markdown(f"""
-                    <div class="detail-label">Experience</div>
-                    <div class="detail-value">{experience}</div>
-                    <div class="detail-label">Education</div>
-                    <div class="detail-value">{education}</div>
-                    <div class="detail-label">Processed On</div>
-                    <div class="detail-value">{time_str}</div>
-                    <div class="detail-label">Applied Role</div>
-                    <div class="detail-value"><span class="{role_badge}">{role_display}</span></div>
-                    """, unsafe_allow_html=True)
-
-                with c3:
-                    if status == "UNKNOWN":
-                        st.markdown(f"""
-                        <div style='text-align:center; padding: 10px;'>
-                          <div style='font-size:36px;'>❓</div>
-                          <div style='font-size:11px; color:#9ca3af; margin-top:6px;'>No Matching Role</div>
-                          <div style='margin-top:12px;'>
-                            <span class="{status_badge}">{status}</span>
-                          </div>
-                        </div>
-                        """, unsafe_allow_html=True)
-                    else:
-                        st.markdown(f"""
-                        <div style='text-align:center; padding: 10px;'>
-                          <div style='font-size:42px; font-weight:800; color:{score_color};'>{match_score}</div>
-                          <div style='font-size:11px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.5px;'>Match Score</div>
-                          <div style='margin-top:12px;'>
-                            <span class="{status_badge}">{status}</span>
-                          </div>
-                        </div>
-                        """, unsafe_allow_html=True)
-
-                # Skills
-                st.markdown(f"""
-                <div class="detail-label">Skills</div>
-                <div style='margin-bottom:12px;'>{skills_html}</div>
-                """, unsafe_allow_html=True)
-
-                # Key Strengths
-                if key_strengths and key_strengths.lower() not in ["not mentioned", "n/a"]:
-                    st.markdown(f"""
-                    <div class="detail-label">Key Strengths</div>
-                    <div class="detail-value" style='color:#065f46; background:#d1fae5; padding:8px 12px; border-radius:8px;'>
-                      💪 {key_strengths}
-                    </div>
-                    """, unsafe_allow_html=True)
-
-                # Concerns
-                if concerns and concerns.lower() not in ["not mentioned", "n/a", "none"]:
-                    st.markdown(f"""
-                    <div class="detail-label">Concerns</div>
-                    <div class="detail-value" style='color:#92400e; background:#fef3c7; padding:8px 12px; border-radius:8px;'>
-                      ⚠️ {concerns}
-                    </div>
-                    """, unsafe_allow_html=True)
-
-                # ── Selection / Rejection Reason (sirf dashboard pe) ──
-                if status == "SELECTED" and sel_reason:
-                    st.markdown(f"""
-                    <div class="detail-label" style='margin-top:8px;'>Selection Reason</div>
-                    <div style='color:#065f46; background:#d1fae5; padding:10px 14px; border-radius:8px; font-size:13px; line-height:1.6; margin-bottom:12px;'>
-                      ✅ {sel_reason}
-                    </div>
-                    """, unsafe_allow_html=True)
-
-                elif status == "REJECTED" and rej_reason:
-                    st.markdown(f"""
-                    <div class="detail-label" style='margin-top:8px;'>Rejection Reason</div>
-                    <div style='color:#92400e; background:#fef3c7; padding:10px 14px; border-radius:8px; font-size:13px; line-height:1.6; margin-bottom:12px;'>
-                      ❌ {rej_reason}
-                    </div>
-                    """, unsafe_allow_html=True)
-
-                elif status == "UNKNOWN":
-                    st.markdown(f"""
-                    <div class="detail-label" style='margin-top:8px;'>Reason</div>
-                    <div style='color:#374151; background:#f3f4f6; padding:10px 14px; border-radius:8px; font-size:13px; line-height:1.6; margin-bottom:12px;'>
-                      ❓ Resume did not match BSC Nursing, Technical Staff, or Clerical Role. Candidate was informed via email about open positions.
-                    </div>
-                    """, unsafe_allow_html=True)
-
-                # Saved folder path
-                folder_path = candidate.get("_folder", "")
-                if folder_path:
-                    st.markdown(f"""
-                    <div class="detail-label" style='margin-top:8px;'>Saved Location</div>
-                    <div style='font-family: "DM Mono", monospace; font-size:11px; color:#6b7280; background:#f9fafb; padding:6px 10px; border-radius:6px;'>{folder_path}</div>
-                    """, unsafe_allow_html=True)
-
-
-with tab2:
-    st.markdown("<div style='font-size:20px; font-weight:700; color:#1a1a2e; margin-bottom:20px;'>Analytics Overview</div>", unsafe_allow_html=True)
-
-    if total == 0:
-        st.info("📭 No data available yet.")
+    # Apply Sorting
+    if sort_choice == "Score (High → Low)":
+        filtered = sorted(filtered, key=lambda x: (x.match_score or 0), reverse=True)
+    elif sort_choice == "Candidate Name (A → Z)":
+        filtered = sorted(filtered, key=lambda x: (x.full_name or "").lower())
     else:
-        a1, a2 = st.columns(2)
+        filtered = sorted(filtered, key=lambda x: str(x.processed_at or ""), reverse=True)
 
-        with a1:
-            st.markdown("**Applications by Role**")
-            role_data = {
-                "BSC Nursing 🏥":    nursing_count,
-                "Technical Staff 💻": tech_count,
-                "Clerical Role 📋":   clerical_count,
-                "Unknown / Other ❓": unknown_count,
-            }
-            role_df = pd.DataFrame(list(role_data.items()), columns=["Role", "Count"])
-            st.bar_chart(role_df.set_index("Role"))
+    if not filtered:
+        st.markdown("""
+        <div class="empty-state">
+          <div style='font-size: 40px; margin-bottom: 12px;'>🔍</div>
+          <div style='font-size: 18px; font-weight: 700; color: #0F172A;'>No matching candidate records found</div>
+          <div style='font-size: 13px; color: #64748B; margin-top: 6px;'>Try adjusting your filters or score slider.</div>
+        </div>
+        """, unsafe_allow_html=True)
+    else:
+        for idx, cand in enumerate(filtered):
+            status = (cand.status or "REJECTED").upper()
+            score = cand.match_score or 0
+            name = cand.full_name or "Unknown Candidate"
+            role_disp = cand.role_display or "Unknown"
 
-        with a2:
-            st.markdown("**Application Status**")
-            status_data = {
-                "✅ Selected": selected_count,
-                "❌ Rejected": rejected_count,
-                "❓ Unknown":  unknown_count,
-            }
-            status_df = pd.DataFrame(list(status_data.items()), columns=["Status", "Count"])
-            st.bar_chart(status_df.set_index("Status"))
+            # Status Icon & Badge
+            if status == "SELECTED":
+                badge_html = '<span class="badge-selected">✓ SHORTLISTED</span>'
+                icon = "🟢"
+            elif status == "UNKNOWN":
+                badge_html = '<span class="badge-unknown">? UNMATCHED</span>'
+                icon = "⚪"
+            else:
+                badge_html = '<span class="badge-rejected">✕ REJECTED</span>'
+                icon = "🔴"
 
-        st.markdown("---")
-        st.markdown("**Selection Rate by Role**")
+            score_color = "#16A34A" if score >= 75 else ("#6366F1" if score >= 60 else ("#D97706" if score >= 40 else "#DC2626"))
 
-        for role_name, icon in [
-            ("BSC Nursing", "🏥"),
-            ("Technical Staff", "💻"),
-            ("Clerical Role", "📋"),
-        ]:
-            role_candidates = [c for c in all_candidates if c.get("_role_display") == role_name]
-            role_total    = len(role_candidates)
-            role_selected = sum(1 for c in role_candidates if c.get("_status") == "SELECTED")
-            rate = (role_selected / role_total * 100) if role_total > 0 else 0
-            st.markdown(f"{icon} **{role_name}**: {role_selected}/{role_total} selected ({rate:.0f}%)")
-            st.progress(rate / 100 if rate > 0 else 0)
+            header_text = f"{icon}  {name}  —  {role_disp}  |  Score: {score}/100"
 
-        if unknown_count > 0:
-            st.markdown(f"❓ **Unknown / Other**: {unknown_count} resumes (no matching role)")
+            with st.expander(header_text, expanded=False):
+                d1, d2, d3 = st.columns([5, 5, 3])
 
-        # Score distribution
-        known = [c for c in all_candidates if c.get("_status") != "UNKNOWN"]
-        if known:
-            st.markdown("---")
-            st.markdown("**Match Score Distribution** (known roles only)")
-            scores   = [int(c.get("match_score", 0) or 0) for c in known]
-            score_df = pd.DataFrame({"Match Score": scores})
-            st.bar_chart(score_df["Match Score"].value_counts().sort_index())
+                with d1:
+                    st.markdown(f"""
+                    <div style='font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;'>Candidate Profile</div>
+                    <div style='font-size: 16px; font-weight: 800; color: #0F172A; margin: 4px 0 10px;'>{name}</div>
+                    
+                    <div style='font-size: 12px; color: #475569;'><strong>Email:</strong> <a href="mailto:{cand.email}" style='color: #6366F1;'>{cand.email or 'Not Mentioned'}</a></div>
+                    <div style='font-size: 12px; color: #475569; margin: 4px 0;'><strong>Phone:</strong> {cand.phone or 'Not Mentioned'}</div>
+                    <div style='font-size: 12px; color: #475569;'><strong>Location:</strong> {cand.location or 'Not Mentioned'}</div>
+                    """, unsafe_allow_html=True)
 
+                with d2:
+                    st.markdown(f"""
+                    <div style='font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase;'>Role & Experience</div>
+                    <div style='margin: 4px 0 10px;'><span style='background: #EEF2FF; color: #4F46E5; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;'>{role_disp}</span></div>
+                    
+                    <div style='font-size: 12px; color: #475569;'><strong>Education:</strong> {cand.education or 'Not Mentioned'}</div>
+                    <div style='font-size: 12px; color: #475569; margin-top: 4px; max-height: 80px; overflow-y: auto;'><strong>Experience:</strong> {cand.total_experience or 'Not Mentioned'}</div>
+                    """, unsafe_allow_html=True)
 
-# ─── Footer ────────────────────────────────────────────────────
+                with d3:
+                    st.markdown(f"""
+                    <div style='background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px; text-align: center;'>
+                      <div style='font-size: 38px; font-weight: 800; color: {score_color}; line-height: 1;'>{score}</div>
+                      <div style='font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; margin-top: 4px;'>Match Score</div>
+                      <div style='margin-top: 10px;'>{badge_html}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+                    if cand.resume_path and os.path.isfile(cand.resume_path):
+                        with open(cand.resume_path, "rb") as rf:
+                            pdf_bytes = rf.read()
+                        st.download_button(
+                            label="📄 Download Resume",
+                            data=pdf_bytes,
+                            file_name=cand.original_filename or f"Resume_{name}.pdf",
+                            mime="application/pdf",
+                            key=f"dl_{cand.candidate_uuid}_{idx}",
+                            use_container_width=True
+                        )
+
+                # Skills Chips
+                if cand.skills and cand.skills != "Not Mentioned":
+                    skills = [s.strip() for s in cand.skills.split(",") if s.strip()][:15]
+                    tags_html = "".join([f'<span class="skill-tag">{s}</span>' for s in skills])
+                    st.markdown(f"""
+                    <div style='margin-top: 14px;'>
+                      <div style='font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; margin-bottom: 6px;'>Extracted Skills & Competencies</div>
+                      <div>{tags_html}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+                # Rationale Callout
+                if status == "SELECTED" and cand.selection_reason:
+                    st.info(f"📋 **Shortlisting Rationale:** {cand.selection_reason}")
+                elif status == "REJECTED" and cand.rejection_reason:
+                    st.warning(f"📋 **Evaluation Notes:** {cand.rejection_reason}")
+
+                # Recruiter Override Controls
+                with st.expander("🛠️ Recruiter Decision Override & Notes", expanded=False):
+                    col_act1, col_act2 = st.columns([2, 3])
+                    with col_act1:
+                        target_status = st.selectbox(
+                            "Override Status",
+                            ["SELECTED", "REJECTED", "UNKNOWN"],
+                            index=["SELECTED", "REJECTED", "UNKNOWN"].index(status) if status in ["SELECTED", "REJECTED", "UNKNOWN"] else 1,
+                            key=f"sel_status_{cand.candidate_uuid}"
+                        )
+                        notify = st.checkbox("Send Email Notification", value=False, key=f"notify_{cand.candidate_uuid}")
+                    with col_act2:
+                        recruiter_note = st.text_area(
+                            "Recruiter Justification Note",
+                            value=cand.recruiter_notes or "",
+                            key=f"note_{cand.candidate_uuid}",
+                            placeholder="Add reason for status override..."
+                        )
+
+                    if st.button("Apply Status Change", key=f"btn_ovr_{cand.candidate_uuid}"):
+                        action_db = SessionLocal()
+                        try:
+                            act_service = CandidateService(action_db)
+                            act_service.override_status(
+                                candidate_uuid=cand.candidate_uuid,
+                                new_status=target_status,
+                                recruiter_notes=recruiter_note,
+                                overridden_by="Recruiter Dashboard",
+                                notify_candidate=notify
+                            )
+                            st.success(f"Candidate status updated to {target_status}!")
+                            st.rerun()
+                        finally:
+                            action_db.close()
+
+# ══════════════════════════════════════════════════════════════
+# TAB 2: INSTANT RESUME SCREENING
+# ══════════════════════════════════════════════════════════════
+with tab2:
+    st.markdown("""
+    <div style='margin-bottom: 18px;'>
+      <div style='font-size: 18px; font-weight: 800; color: #0F172A;'>Direct Resume Ingestion & On-Demand Screening</div>
+      <div style='font-size: 13px; color: #64748B;'>Upload candidate PDF resumes directly to screen with the AI engine without waiting for email receipt.</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    up_col1, up_col2 = st.columns([3, 2])
+
+    with up_col1:
+        uploaded_file = st.file_uploader("Upload Candidate Resume (PDF)", type=["pdf"])
+        candidate_email_input = st.text_input("Candidate Email (Optional)", placeholder="candidate@example.com")
+        role_hint_input = st.selectbox(
+            "Role Preference / Hint",
+            ["Auto-Detect Role", "BSC Nursing", "Technical Staff", "Clerical Role"]
+        )
+
+        if uploaded_file and st.button("⚡ Process & Screen Resume", type="primary", use_container_width=True):
+            with st.spinner("Extracting text, running AI analysis, and calculating qualifications..."):
+                pdf_bytes = uploaded_file.read()
+                screen_db = SessionLocal()
+                try:
+                    c_service = CandidateService(screen_db)
+                    hint = None if role_hint_input == "Auto-Detect Role" else role_hint_input
+                    new_cand = c_service.process_and_save_application(
+                        pdf_bytes=pdf_bytes,
+                        filename=uploaded_file.name,
+                        sender_email=candidate_email_input if candidate_email_input else None,
+                        email_subject=hint or f"Direct Upload: {uploaded_file.name}",
+                        dispatch_email=False
+                    )
+                    st.success(f"✅ Application processed: **{new_cand.full_name}** | Status: **{new_cand.status}** (Score: **{new_cand.match_score}/100**)")
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Error processing resume: {e}")
+                finally:
+                    screen_db.close()
+
+    with up_col2:
+        st.markdown("""
+        <div style='background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 22px; box-shadow: var(--shadow-subtle);'>
+          <div style='font-size: 14px; font-weight: 700; color: #0F172A; margin-bottom: 12px;'>Screening Pipeline Workflow</div>
+          <div style='font-size: 12px; color: #475569; line-height: 1.8;'>
+            1. <strong>Text Extraction:</strong> Multipage text recovery with <code>pdfplumber</code>.<br>
+            2. <strong>Role Detection:</strong> Keyword scoring across monitored university job positions.<br>
+            3. <strong>Neural Parsing:</strong> Ollama (Phi-3) extracts structured education, skills, and credentials.<br>
+            4. <strong>Deterministic Scoring:</strong> Objective 0–100 mathematical qualification rating.<br>
+            5. <strong>Persistence:</strong> Synchronized into both SQLite database & <code>recruitment_data/</code> storage.
+          </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+# ══════════════════════════════════════════════════════════════
+# TAB 3: RECRUITMENT ANALYTICS
+# ══════════════════════════════════════════════════════════════
+with tab3:
+    st.markdown("""
+    <div style='margin-bottom: 18px;'>
+      <div style='font-size: 18px; font-weight: 800; color: #0F172A;'>Talent Pipeline & Conversion Analytics</div>
+      <div style='font-size: 13px; color: #64748B;'>High-fidelity operational insights into application volumes, qualification rates, and score distributions.</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    g1, g2 = st.columns(2)
+
+    with g1:
+        st.markdown("<div style='font-size: 14px; font-weight: 700; color: #0F172A; margin-bottom: 10px;'>Applications by Monitored Role</div>", unsafe_allow_html=True)
+        roles_data = {r["role_display"]: r["total_applicants"] for r in kpis["roles_breakdown"]}
+        roles_data["Unknown / Other"] = kpis["unmatched_roles"]
+        df_roles = pd.DataFrame(list(roles_data.items()), columns=["Role", "Applicants"])
+        st.bar_chart(df_roles.set_index("Role"), color="#1E1B4B")
+
+    with g2:
+        st.markdown("<div style='font-size: 14px; font-weight: 700; color: #0F172A; margin-bottom: 10px;'>Candidate Screening Verdicts</div>", unsafe_allow_html=True)
+        status_df = pd.DataFrame([
+            {"Verdict": "Shortlisted", "Count": kpis["shortlisted_candidates"]},
+            {"Verdict": "Rejected", "Count": kpis["rejected_candidates"]},
+            {"Verdict": "Unmatched", "Count": kpis["unmatched_roles"]},
+        ])
+        st.bar_chart(status_df.set_index("Verdict"), color="#6366F1")
+
+    st.markdown("<div style='margin: 28px 0 14px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 12px;'>Score Distribution Across Applicants</div>", unsafe_allow_html=True)
+    score_dist = pd.DataFrame(list(kpis["score_distribution"].items()), columns=["Score Bucket", "Candidates"])
+    st.bar_chart(score_dist.set_index("Score Bucket"), color="#0F172A")
+
+# ══════════════════════════════════════════════════════════════
+# TAB 4: SYSTEM HEALTH & CONFIGURATION
+# ══════════════════════════════════════════════════════════════
+with tab4:
+    st.markdown("""
+    <div style='margin-bottom: 18px;'>
+      <div style='font-size: 18px; font-weight: 800; color: #0F172A;'>System Diagnostics & Operational Endpoints</div>
+      <div style='font-size: 13px; color: #64748B;'>Real-time platform connectivity status and REST API service endpoints.</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    h1, h2 = st.columns(2)
+
+    with h1:
+        st.markdown("""
+        <div class="kpi-card">
+          <div style='font-size: 14px; font-weight: 800; color: #0F172A; margin-bottom: 12px;'>Infrastructure Component Status</div>
+          <div style='font-size: 13px; color: #334155; line-height: 2;'>
+            • <strong>Database:</strong> SQLite WAL Mode (Active)<br>
+            • <strong>API Engine:</strong> FastAPI on <code>http://localhost:8000</code><br>
+            • <strong>API Documentation:</strong> <a href="http://localhost:8000/docs" target="_blank" style='color: #6366F1;'>Interactive Swagger /docs</a><br>
+            • <strong>Storage Root:</strong> <code>recruitment_data/</code><br>
+            • <strong>Ollama Model:</strong> <code>phi3 (Mini)</code>
+          </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with h2:
+        st.markdown("""
+        <div class="kpi-card">
+          <div style='font-size: 14px; font-weight: 800; color: #0F172A; margin-bottom: 12px;'>Integration Verification</div>
+          <div style='font-size: 13px; color: #64748B; margin-bottom: 12px;'>Verify email connection with Gmail IMAP and SMTP servers.</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button("🔌 Test IMAP / SMTP Connections", use_container_width=True):
+            with st.spinner("Testing Gmail connection..."):
+                ok, report = EmailService.test_connection()
+                if ok:
+                    st.success(f"Connection Successful: {report}")
+                else:
+                    st.warning(f"Connection Result: {report}")
+
+# ─── Global Footer ─────────────────────────────────────────────
 st.markdown("""
-<div style='margin-top: 40px; padding: 20px; text-align:center; color:#9ca3af; font-size:12px; border-top: 1px solid #e5e7eb;'>
-  🤖 AI HR Recruitment Platform • Powered by Ollama + Streamlit<br>
-  Roles: BSC Nursing | Technical Staff | Clerical Role | Unknown → Auto Redirect
+<div style='margin-top: 40px; padding: 24px; text-align: center; border-top: 1px solid #E2E8F0; font-size: 12px; color: #94A3B8;'>
+  <strong>Swami Rama Himalayan University (SRHU)</strong> • Enterprise AI Recruitment Platform v2.0<br>
+  Equipped with FastAPI REST Architecture • SQLite WAL Relational Database • Streamlit SaaS UI
 </div>
 """, unsafe_allow_html=True)

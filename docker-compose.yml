@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: srhu-recruitment-platform
+    restart: unless-stopped
+    ports:
+      - "8000:8000"   # FastAPI REST API & Swagger /docs
+      - "8501:8501"   # Streamlit Dashboard UI
+    environment:
+      - ENVIRONMENT=production
+      - API_PORT=8000
+      - DATABASE_URL=sqlite:///recruitment.db
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    volumes:
+      - ./recruitment_data:/app/recruitment_data
+      - ./recruitment.db:/app/recruitment.db
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
